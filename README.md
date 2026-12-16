@@ -1,5 +1,8 @@
 # Visitor Registration Wizard with Status Board
 
+[Live Demo](https://visitor-registration-wizard.vercel.app/)
+
+
 Register visitors, review their details and manage each visit from one screen. The status board lets you simulate the host's decision and handle check-in and check-out.
 
 The app uses Angular 22, TypeScript and SCSS. It runs entirely in the browser with a small list of sample employees. **Refreshing the page clears all visits.**
