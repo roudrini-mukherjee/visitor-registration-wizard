@@ -1,0 +1,50 @@
+:root {
+  --color-primary: #2457d6;
+  --color-primary-hover: #1946b8;
+  --color-background: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-text: #17233c;
+  --color-muted: #52627a;
+  --color-border: #dce3ed;
+  --color-error: #b42318;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: var(--color-background);
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
+}

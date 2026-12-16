@@ -1,0 +1,21 @@
+<main class="app-container">
+
+  <header class="app-header">
+    <h1>Visitor Management</h1>
+    <p>Register visitors and manage their visit status.</p>
+  </header>
+
+  <div class="dashboard-layout">
+
+    <app-visitor-wizard
+      (registered)="visitService.registerVisit($event)"
+    />
+
+    <app-status-board
+      [visits]="visitService.visits()"
+      (statusChange)="visitService.changeStatus($event)"
+    />
+
+  </div>
+
+</main>

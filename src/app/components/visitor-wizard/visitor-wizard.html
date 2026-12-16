@@ -1,0 +1,331 @@
+<section class="wizard-card" aria-labelledby="wizard-title">
+
+  <div class="wizard-header">
+    <h2 id="wizard-title">Register visitor</h2>
+
+    <span class="step-count" aria-live="polite">
+      Step {{ currentStep() }} of 3
+    </span>
+  </div>
+
+  <div class="step-indicator" aria-hidden="true">
+    @for (step of [1, 2, 3]; track step) {
+      <span [class.active]="currentStep() >= step"></span>
+    }
+  </div>
+
+  <!-- Registration feedback -->
+  <div role="status" aria-atomic="true">
+    @if (registrationSuccess()) {
+      <div class="success-message">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <path d="M8 12l3 3 5-6" />
+        </svg>
+
+        <span>Visitor registered successfully.</span>
+      </div>
+    }
+  </div>
+
+  @switch (currentStep()) {
+
+    <!-- Visitor details -->
+    @case (1) {
+      <h3>Visitor details</h3>
+
+      <form
+        [formGroup]="visitorForm"
+        (ngSubmit)="goToVisitDetails()"
+        (input)="registrationSuccess.set(false)"
+      >
+
+        <div class="form-field">
+          <label for="visitor-name">Full name</label>
+
+          <input
+            id="visitor-name"
+            type="text"
+            formControlName="name"
+            placeholder="Enter full name"
+            autocomplete="name"
+            [attr.aria-invalid]="showError(visitor.name)"
+            aria-describedby="name-error"
+            required
+          />
+
+          <div id="name-error" aria-live="polite">
+            @if (showError(visitor.name)) {
+              <p class="error-message">
+                {{ visitor.name.hasError('required')
+                  ? 'Full name is required.'
+                  : 'Enter at least 3 characters.' }}
+              </p>
+            }
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="visitor-contact">Contact number</label>
+
+          <input
+            id="visitor-contact"
+            type="tel"
+            formControlName="contact"
+            placeholder="Enter contact number"
+            autocomplete="tel"
+            [attr.aria-invalid]="showError(visitor.contact)"
+            aria-describedby="contact-hint contact-error"
+            required
+          />
+
+          <p id="contact-hint" class="field-hint">
+            Enter 10 digits with or without +91.
+          </p>
+
+          <div id="contact-error" aria-live="polite">
+            @if (showError(visitor.contact)) {
+              <p class="error-message">
+                {{ visitor.contact.hasError('required')
+                  ? 'Contact number is required.'
+                  : 'Enter a valid number, e.g. 9812341234 or +919812341234.' }}
+              </p>
+            }
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="visitorForm.invalid"
+          >
+            Next
+          </button>
+        </div>
+
+      </form>
+    }
+
+    <!-- Visit details -->
+    @case (2) {
+      <h3>Visit details</h3>
+
+      <div [formGroup]="visitForm">
+
+        <div class="form-field">
+          <label for="visit-purpose">Purpose of visit</label>
+
+          <select
+            id="visit-purpose"
+            formControlName="purpose"
+            [class.placeholder]="!visit.purpose.value"
+            [attr.aria-invalid]="showError(visit.purpose)"
+            aria-describedby="purpose-error"
+            required
+          >
+            <option value="" disabled>Select purpose</option>
+
+            @for (purpose of purposes; track purpose) {
+              <option [value]="purpose">{{ purpose }}</option>
+            }
+          </select>
+
+          <div id="purpose-error" aria-live="polite">
+            @if (showError(visit.purpose)) {
+              <p class="error-message">Please select a purpose.</p>
+            }
+          </div>
+        </div>
+
+        <div class="form-field">
+          <span class="field-label" id="host-label">
+            Host employee
+          </span>
+
+          <details
+            #hostPicker
+            class="host-picker"
+            [class.invalid]="showError(visit.host)"
+            (toggle)="onHostPickerToggle(hostPicker.open)"
+            (keydown.escape)="closeHostPicker(hostPicker, hostTrigger)"
+          >
+            <summary
+              #hostTrigger
+              aria-labelledby="host-label host-value"
+              aria-describedby="host-error"
+            >
+              <span
+                id="host-value"
+                [class.placeholder]="!visit.host.value"
+              >
+                {{ visit.host.value?.name ?? 'Select a host' }}
+              </span>
+            </summary>
+
+            <div class="host-dropdown">
+              <input
+                #searchInput
+                type="search"
+                placeholder="Search employees"
+                aria-label="Search employees"
+                autocomplete="off"
+                [value]="hostSearch()"
+                (input)="hostSearch.set(searchInput.value)"
+              />
+
+              <ul class="host-list">
+                @for (host of filteredHosts(); track host.id) {
+                  <li>
+                    <button
+                      type="button"
+                      class="host-option"
+                      [class.selected]="visit.host.value?.id === host.id"
+                      [attr.aria-pressed]="visit.host.value?.id === host.id"
+                      (click)="selectHost(host, hostPicker, hostTrigger)"
+                    >
+                      {{ host.name }}
+
+                      @if (visit.host.value?.id === host.id) {
+                        <span aria-hidden="true">✓</span>
+                      }
+                    </button>
+                  </li>
+                } @empty {
+                  <li class="empty-state" role="status">
+                    No hosts found
+                  </li>
+                }
+              </ul>
+            </div>
+          </details>
+
+          <div id="host-error" aria-live="polite">
+            @if (showError(visit.host)) {
+              <p class="error-message">
+                Please select a host employee.
+              </p>
+            }
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="goToVisitorDetails()"
+          >
+            Back
+          </button>
+
+          <button
+            type="button"
+            class="primary-button"
+            [disabled]="visitForm.invalid"
+            (click)="goToReview()"
+          >
+            Next
+          </button>
+        </div>
+
+      </div>
+    }
+
+    <!-- Review and submit -->
+    @case (3) {
+      <h3>Review details</h3>
+
+      <p class="review-description">
+        Please verify the information before submitting.
+      </p>
+
+      <section class="review-section">
+
+        <div class="review-header">
+          <h4>Visitor details</h4>
+
+          <button
+            type="button"
+            class="edit-button"
+            aria-label="Edit visitor details"
+            (click)="goToVisitorDetails()"
+          >
+            Edit
+          </button>
+        </div>
+
+        <dl class="review-list">
+          <div>
+            <dt>Full name</dt>
+            <dd>{{ visitor.name.value.trim() }}</dd>
+          </div>
+
+          <div>
+            <dt>Contact number</dt>
+            <dd>{{ visitor.contact.value }}</dd>
+          </div>
+        </dl>
+
+      </section>
+
+      <section class="review-section">
+
+        <div class="review-header">
+          <h4>Visit details</h4>
+
+          <button
+            type="button"
+            class="edit-button"
+            aria-label="Edit visit details"
+            (click)="goToVisitDetails()"
+          >
+            Edit
+          </button>
+        </div>
+
+        <dl class="review-list">
+          <div>
+            <dt>Purpose of visit</dt>
+            <dd>{{ visit.purpose.value }}</dd>
+          </div>
+
+          <div>
+            <dt>Host employee</dt>
+            <dd>{{ visit.host.value?.name }}</dd>
+          </div>
+        </dl>
+
+      </section>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="goToVisitDetails()"
+        >
+          Back
+        </button>
+
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="visitorForm.invalid || visitForm.invalid"
+          (click)="submitVisit()"
+        >
+          Submit
+        </button>
+      </div>
+    }
+
+  }
+</section>

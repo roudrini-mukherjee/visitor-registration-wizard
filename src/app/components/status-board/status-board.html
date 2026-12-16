@@ -1,0 +1,142 @@
+<section class="board-card" aria-labelledby="board-title">
+
+  <div class="board-header">
+    <h2 id="board-title">Visitor status board</h2>
+  </div>
+
+  <!-- Visitor filters -->
+  <div class="filter-bar" role="group" aria-label="Filter visitors">
+
+    <button
+      type="button"
+      class="filter-button"
+      [class.active]="activeFilter() === 'ALL'"
+      [attr.aria-pressed]="activeFilter() === 'ALL'"
+      (click)="setFilter('ALL')"
+    >
+      All
+      <span class="filter-count">{{ visits().length }}</span>
+    </button>
+
+    <button
+      type="button"
+      class="filter-button"
+      [class.active]="activeFilter() === 'PENDING'"
+      [attr.aria-pressed]="activeFilter() === 'PENDING'"
+      (click)="setFilter('PENDING')"
+    >
+      Pending
+      <span class="filter-count">{{ pendingVisits().length }}</span>
+    </button>
+
+    <button
+      type="button"
+      class="filter-button"
+      [class.active]="activeFilter() === 'CHECKED_IN'"
+      [attr.aria-pressed]="activeFilter() === 'CHECKED_IN'"
+      (click)="setFilter('CHECKED_IN')"
+    >
+      On premises
+      <span class="filter-count">{{ onPremisesVisits().length }}</span>
+    </button>
+
+  </div>
+
+  @if (filteredVisits().length) {
+
+    <p class="scroll-hint" id="scroll-hint">
+      Scroll horizontally to view all columns.
+    </p>
+
+    <div
+      class="table-wrapper"
+      tabindex="0"
+      role="region"
+      aria-label="Registered visitors"
+      aria-describedby="scroll-hint"
+    >
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Visitor</th>
+            <th scope="col">Purpose</th>
+            <th scope="col">Host</th>
+            <th scope="col">Status</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (visit of filteredVisits(); track visit.id) {
+            <tr>
+              <td>
+                <div class="visitor-name">
+                  {{ visit.visitor.name }}
+                </div>
+
+                <div class="visitor-contact">
+                  {{ visit.visitor.contact }}
+                </div>
+              </td>
+
+              <td>{{ visit.purpose }}</td>
+
+              <td>
+                {{ hostNames.get(visit.hostEmployee) ?? visit.hostEmployee }}
+              </td>
+
+              <td>
+                <span
+                  class="status-chip"
+                  [attr.data-status]="visit.state"
+                >
+                  {{ visit.state.replace('_', ' ') }}
+                </span>
+              </td>
+
+              <td>
+                <div class="action-group">
+
+                  @for (
+                    action of actions[visit.state];
+                    track action.nextState
+                  ) {
+                    <button
+                      type="button"
+                      class="action-button"
+                      [attr.data-action]="action.nextState"
+                      [attr.aria-label]="action.label + ' ' + visit.visitor.name"
+                      (click)="statusChange.emit({
+                        id: visit.id,
+                        nextState: action.nextState
+                      })"
+                    >
+                      {{ action.label }}
+                    </button>
+                  } @empty {
+                    <span class="no-action">—</span>
+                  }
+
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+  } @else {
+
+    <div class="board-empty" role="status">
+      @if (!visits().length) {
+        <h3>No visitors registered</h3>
+        <p>Registered visitors will appear here.</p>
+      } @else {
+        <h3>No matching visitors</h3>
+        <p>No visitors match the selected filter.</p>
+      }
+    </div>
+
+  }
+
+</section>
